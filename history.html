@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip History</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <img src="assets/Uber-Logo.png" alt="Uber" class="uber-logo" style="height: 24px; width: auto;">
+        <div class="header-divider"></div>
+        <span class="header-title">Review Portal</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <a href="index.html" class="tab">New Review</a>
+    <a href="history.html" class="tab active">Trip History</a>
+  </nav>
+
+  <main class="container">
+    <div id="history-page" class="page active">
+      <h2 class="section-title">Past Trip Reports</h2>
+      <div id="trips-list"></div>
+    </div>
+  </main>
+
+  <div class="modal-overlay centered" id="receipt-modal" aria-hidden="true">
+    <div class="modal modal-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="modal-header receipt-header">
+        <button class="modal-close" id="modal-close" aria-label="Close receipt">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6l-12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="receipt-header-content">
+          <div class="verified-badge verified-badge-success receipt-badge">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Verified Passenger Review
+          </div>
+          <div class="receipt-stars" id="receipt-stars"></div>
+          <div class="receipt-title" id="receipt-title"></div>
+          <div class="receipt-subtitle" id="receipt-timestamp"></div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-section">
+          <div class="receipt-row">
+            <span class="receipt-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2l7 7-7 13-7-13 7-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <div>
+              <div class="receipt-label">Route</div>
+              <div class="receipt-value" id="receipt-route"></div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-section">
+          <div class="receipt-row">
+            <span class="receipt-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            <div>
+              <div class="receipt-label">Driver</div>
+              <div class="receipt-value" id="receipt-driver"></div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-section">
+          <div class="receipt-row">
+            <span class="receipt-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </span>
+            <div>
+              <div class="receipt-label">Passenger</div>
+              <div class="receipt-value" id="receipt-passenger"></div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-section" id="receipt-notes-section">
+          <div class="receipt-label">Feedback</div>
+          <div class="receipt-value" id="receipt-notes"></div>
+        </div>
+        <div class="receipt-id" id="receipt-id"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tripsList = document.getElementById('trips-list');
+    const modal = document.getElementById('receipt-modal');
+    const modalClose = document.getElementById('modal-close');
+    const receiptStars = document.getElementById('receipt-stars');
+    const receiptTitle = document.getElementById('receipt-title');
+    const receiptTimestamp = document.getElementById('receipt-timestamp');
+    const receiptRoute = document.getElementById('receipt-route');
+    const receiptDriver = document.getElementById('receipt-driver');
+    const receiptPassenger = document.getElementById('receipt-passenger');
+    const receiptNotes = document.getElementById('receipt-notes');
+    const receiptNotesSection = document.getElementById('receipt-notes-section');
+    const receiptId = document.getElementById('receipt-id');
+
+    let reviews = JSON.parse(localStorage.getItem('uber_reviews') || '[]');
+
+    const formatDateTime = (value) => {
+      const date = value ? new Date(value) : new Date();
+      return date.toLocaleString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    };
+
+    const renderStars = (rating) => {
+      const filled = '★'.repeat(rating || 0);
+      const empty = '☆'.repeat(Math.max(0, 5 - (rating || 0)));
+      return `<span class="trip-stars-inline">${filled}${empty}</span>`;
+    };
+
+    const getInitial = (name) => {
+      if (!name) return 'P';
+      return name.trim().charAt(0).toUpperCase();
+    };
+
+    const openModal = (trip) => {
+      receiptStars.innerHTML = renderStars(trip.rating);
+      receiptTitle.textContent = trip.title || 'Trip Review';
+      receiptTimestamp.textContent = formatDateTime(trip.date);
+      receiptRoute.textContent = trip.route || 'Route not added';
+      receiptDriver.textContent = trip.driver || 'Driver not added';
+      receiptPassenger.textContent = trip.reviewer || 'Passenger';
+
+      if (trip.comment && trip.comment.trim()) {
+        receiptNotes.textContent = trip.comment.trim();
+        receiptNotesSection.style.display = 'block';
+      } else {
+        receiptNotesSection.style.display = 'none';
+      }
+
+      receiptId.textContent = trip.id ? `Receipt ID ${trip.id}` : 'Receipt ID unavailable';
+      modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
+    };
+
+    const closeModal = () => {
+      modal.classList.remove('active');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+
+    const renderTrips = () => {
+      if (reviews.length === 0) {
+        tripsList.innerHTML = '<p class="empty-state">No reviews yet. Go drive somewhere!</p>';
+        return;
+      }
+
+      tripsList.innerHTML = reviews.map((trip, index) => `
+        <div class="trip-card" data-index="${index}">
+          <div class="trip-card-top">
+            <div class="trip-meta">
+              <div class="trip-title">${trip.title || 'Trip Review'}</div>
+              <div class="trip-meta-item">
+                <span class="trip-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                  </svg>
+                </span>
+                <span class="trip-route-text">${trip.route || 'Route not added'}</span>
+              </div>
+            </div>
+            <div class="trip-actions">
+              <button class="trip-delete" data-index="${index}" aria-label="Delete review">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M8 6V4h8v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M7 6l1 14h8l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <span class="trip-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+          </div>
+          <div class="trip-card-bottom">
+            <div class="trip-reviewer-avatar">${getInitial(trip.reviewer)}</div>
+            <div class="trip-reviewer-info">
+              <div class="trip-reviewer-name">${trip.reviewer || 'Passenger'}</div>
+              <div class="trip-rating-line">
+                ${renderStars(trip.rating)}
+              </div>
+            </div>
+            <div class="trip-date-mini">${formatDateTime(trip.date)}</div>
+          </div>
+          ${trip.comment ? `<div class="trip-comment">${trip.comment}</div>` : ''}
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.trip-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const index = parseInt(card.dataset.index);
+          const trip = reviews[index];
+          if (trip) {
+            openModal(trip);
+          }
+        });
+      });
+
+      document.querySelectorAll('.trip-delete').forEach(button => {
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const index = parseInt(button.dataset.index);
+          reviews.splice(index, 1);
+          localStorage.setItem('uber_reviews', JSON.stringify(reviews));
+          renderTrips();
+        });
+      });
+    };
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    modalClose.addEventListener('click', closeModal);
+
+    renderTrips();
+  </script>
+</body>
+</html>
