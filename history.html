@@ -20,7 +20,8 @@
   </header>
 
   <nav class="tabs">
-    <a href="index.html" class="tab">New Review</a>
+    <a href="index.html?mode=driver" class="tab">Driver Review</a>
+    <a href="index.html?mode=passenger" class="tab">Passenger Review</a>
     <a href="history.html" class="tab active">Trip History</a>
   </nav>
 
@@ -75,7 +76,7 @@
               </svg>
             </span>
             <div>
-              <div class="receipt-label">Driver</div>
+              <div class="receipt-label" id="receipt-role-label">Driver</div>
               <div class="receipt-value" id="receipt-driver"></div>
             </div>
           </div>
@@ -118,6 +119,7 @@
     const receiptTimestamp = document.getElementById('receipt-timestamp');
     const receiptRoute = document.getElementById('receipt-route');
     const receiptDriver = document.getElementById('receipt-driver');
+    const receiptRoleLabel = document.getElementById('receipt-role-label');
     const receiptPassenger = document.getElementById('receipt-passenger');
     const receiptNotes = document.getElementById('receipt-notes');
     const receiptNotesSection = document.getElementById('receipt-notes-section');
@@ -159,6 +161,8 @@
       receiptDriver.textContent = trip.driver || 'Driver not added';
       receiptPassenger.textContent = trip.reviewer || 'Passenger';
 
+      receiptRoleLabel.textContent = trip.type === 'passenger' ? 'Passenger' : 'Driver';
+
       if (trip.comments && trip.comments.trim()) {
         receiptNotes.textContent = trip.comments.trim();
         receiptNotesSection.style.display = 'block';
@@ -186,6 +190,10 @@
         <div class="trip-card" data-index="${index}">
           <div class="trip-card-top">
             <div class="trip-meta">
+              <div class="trip-badge ${trip.type === 'passenger' ? 'badge-passenger' : 'badge-driver'}">
+                <span class="badge-icon">${trip.type === 'passenger' ? '👤' : '🚗'}</span>
+                ${trip.type === 'passenger' ? 'Passenger Review' : 'Driver Review'}
+              </div>
               <div class="trip-title">${trip.title || 'Trip Review'}</div>
               <div class="trip-meta-item">
                 <span class="trip-icon" aria-hidden="true">

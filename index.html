@@ -20,7 +20,8 @@
   </header>
 
   <nav class="tabs">
-    <a href="index.html" class="tab active">New Review</a>
+    <a href="index.html" class="tab active" data-mode="driver">Driver Review</a>
+    <a href="index.html" class="tab" data-mode="passenger">Passenger Review</a>
     <a href="history.html" class="tab">Trip History</a>
   </nav>
 
@@ -39,9 +40,9 @@
       </div>
 
       <div class="card">
-        <h2 class="section-title">Trip Details</h2>
+        <h2 class="section-title" id="trip-details-title">Driver Details</h2>
         <div class="form-group">
-          <label class="form-label" for="driver-name">Who was driving?</label>
+          <label class="form-label" for="driver-name" id="trip-name-label">Who was driving?</label>
           <input id="driver-name" class="form-input" type="text" placeholder="Driver name" />
         </div>
         <div class="form-group">
@@ -82,6 +83,7 @@
     );
 
     let currentRating = 0;
+    let currentMode = 'driver';
     const starButtons = document.querySelectorAll('.star-btn');
     const submitBtn = document.getElementById('submit-btn');
     const ratingLabel = document.getElementById('rating-label');
@@ -89,6 +91,24 @@
     const tripRouteInput = document.getElementById('trip-route');
     const tripDateTimeInput = document.getElementById('trip-datetime');
     const reviewTitleInput = document.getElementById('review-title');
+    const tabs = document.querySelectorAll('.tab[data-mode]');
+    const tripDetailsTitle = document.getElementById('trip-details-title');
+    const tripNameLabel = document.getElementById('trip-name-label');
+
+    const updateMode = (mode) => {
+      currentMode = mode;
+      tabs.forEach(tab => tab.classList.toggle('active', tab.dataset.mode === mode));
+
+      if (mode === 'passenger') {
+        tripDetailsTitle.textContent = 'Passenger Details';
+        tripNameLabel.textContent = 'Who was the passenger?';
+        driverInput.placeholder = 'Passenger name';
+      } else {
+        tripDetailsTitle.textContent = 'Driver Details';
+        tripNameLabel.textContent = 'Who was driving?';
+        driverInput.placeholder = 'Driver name';
+      }
+    };
 
     const formatDateTimeLocal = (date) => {
       const pad = (value) => String(value).padStart(2, '0');
@@ -116,6 +136,18 @@
       });
     });
 
+    tabs.forEach(tab => {
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        updateMode(tab.dataset.mode);
+      });
+    });
+
+    const urlMode = new URLSearchParams(window.location.search).get('mode');
+    if (urlMode === 'passenger' || urlMode === 'driver') {
+      updateMode(urlMode);
+    }
+
     submitBtn.addEventListener('click', async () => {
       if (currentRating === 0) return alert('Rate the trip first!');
       const tripTimestamp = tripDateTimeInput.value
@@ -128,7 +160,8 @@
         reviewer: document.getElementById('reviewer').value,
         driver: driverInput.value.trim(),
         route: tripRouteInput.value.trim(),
-        timestamp: tripTimestamp
+        timestamp: tripTimestamp,
+        type: currentMode
       };
 
       const { error } = await supabaseClient.from('reviews').insert([payload]);

@@ -386,6 +386,33 @@
       gap: 10px;
     }
 
+    .trip-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .trip-badge .badge-icon {
+      font-size: 11px;
+    }
+
+    .badge-driver {
+      background: rgba(39, 110, 241, 0.12);
+      color: var(--uber-blue);
+    }
+
+    .badge-passenger {
+      background: rgba(144, 115, 255, 0.16);
+      color: #5b3fe6;
+    }
+
     .trip-title {
       font-size: 15px;
       font-weight: 700;
