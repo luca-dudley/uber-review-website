@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Passenger Review Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" href="assets/Uber-Logo.png">
   <link rel="stylesheet" href="style.css"> 
 </head>
 <body>
   <header class="header">
     <div class="container">
       <div class="header-content">
-        <img src="assets/Uber-Logo.png" alt="Uber" class="uber-logo" style="height: 24px; width: auto;">
+        <img src="assets/Uber-Logo.png" alt="Uber" class="uber-logo">
         <div class="header-divider"></div>
         <span class="header-title">Review Portal</span>
       </div>
@@ -74,6 +76,11 @@
   </main>
 
   <script>
+    const supabaseClient = supabase.createClient(
+      'https://sidoygsglicwbohttkcc.supabase.co',
+      'sb_publishable_kLHo9AiOAnYOSslqOw0EMQ_Rw5eEHQR'
+    );
+
     let currentRating = 0;
     const starButtons = document.querySelectorAll('.star-btn');
     const submitBtn = document.getElementById('submit-btn');
@@ -109,24 +116,28 @@
       });
     });
 
-    submitBtn.addEventListener('click', () => {
+    submitBtn.addEventListener('click', async () => {
       if (currentRating === 0) return alert('Rate the trip first!');
       const tripTimestamp = tripDateTimeInput.value
         ? new Date(tripDateTimeInput.value).toISOString()
         : new Date().toISOString();
-      const review = {
-        id: Date.now(),
-        rating: currentRating,
+      const payload = {
         title: reviewTitleInput.value.trim(),
-        comment: document.getElementById('comments').value,
+        rating: currentRating,
+        comments: document.getElementById('comments').value,
         reviewer: document.getElementById('reviewer').value,
         driver: driverInput.value.trim(),
         route: tripRouteInput.value.trim(),
-        date: tripTimestamp
+        timestamp: tripTimestamp
       };
-      const existing = JSON.parse(localStorage.getItem('uber_reviews') || '[]');
-      existing.unshift(review);
-      localStorage.setItem('uber_reviews', JSON.stringify(existing));
+
+      const { error } = await supabaseClient.from('reviews').insert([payload]);
+
+      if (error) {
+        alert('Could not save review. Please try again.');
+        return;
+      }
+
       window.location.href = 'history.html';
     });
   </script>

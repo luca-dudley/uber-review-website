@@ -51,8 +51,11 @@
     }
 
     .uber-logo {
-      width: 72px;
-      height: 20px;
+      height: 24px;
+      width: auto;
+      max-width: 96px;
+      object-fit: contain;
+      display: block;
     }
 
     .header-divider {
@@ -475,7 +478,7 @@
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: var(--text-primary);
+      background: var(--uber-blue);
       color: white;
       display: inline-flex;
       align-items: center;
@@ -692,6 +695,10 @@
 
     .receipt-value {
       font-size: 15px;
+    }
+
+    #receipt-notes {
+      margin-bottom: 6px;
     }
 
     .receipt-route {
