@@ -46,7 +46,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            Verified Passenger Review
+            <span id="receipt-verified-text">Verified Passenger Review</span>
           </div>
           <div class="receipt-stars" id="receipt-stars"></div>
           <div class="receipt-title" id="receipt-title"></div>
@@ -124,6 +124,7 @@
     const receiptNotes = document.getElementById('receipt-notes');
     const receiptNotesSection = document.getElementById('receipt-notes-section');
     const receiptId = document.getElementById('receipt-id');
+    const receiptVerifiedText = document.getElementById('receipt-verified-text');
 
     let reviews = [];
 
@@ -162,6 +163,9 @@
       receiptPassenger.textContent = trip.reviewer || 'Passenger';
 
       receiptRoleLabel.textContent = trip.type === 'passenger' ? 'Passenger' : 'Driver';
+      receiptVerifiedText.textContent = trip.type === 'passenger'
+        ? 'Verified Driver Review'
+        : 'Verified Passenger Review';
 
       if (trip.comments && trip.comments.trim()) {
         receiptNotes.textContent = trip.comments.trim();

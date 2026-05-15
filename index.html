@@ -91,6 +91,7 @@
     const tripRouteInput = document.getElementById('trip-route');
     const tripDateTimeInput = document.getElementById('trip-datetime');
     const reviewTitleInput = document.getElementById('review-title');
+    const commentsInput = document.getElementById('comments');
     const tabs = document.querySelectorAll('.tab[data-mode]');
     const tripDetailsTitle = document.getElementById('trip-details-title');
     const tripNameLabel = document.getElementById('trip-name-label');
@@ -103,10 +104,12 @@
         tripDetailsTitle.textContent = 'Passenger Details';
         tripNameLabel.textContent = 'Who was the passenger?';
         driverInput.placeholder = 'Passenger name';
+        commentsInput.placeholder = 'How was their behaviour?';
       } else {
         tripDetailsTitle.textContent = 'Driver Details';
         tripNameLabel.textContent = 'Who was driving?';
         driverInput.placeholder = 'Driver name';
+        commentsInput.placeholder = 'How was the driving?';
       }
     };
 
