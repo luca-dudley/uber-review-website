@@ -353,15 +353,9 @@
 
     .stats-dashboard {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 16px;
-      margin-top: 12px;
       margin-bottom: 24px;
-      border: none;
-      border-radius: 16px;
-      padding: 0;
-      background: transparent;
-      box-shadow: none;
     }
 
     .stat-card {
@@ -369,7 +363,9 @@
       border-radius: 12px;
       padding: 16px;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
-      border: 1px solid #f3f4f6;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .stat-label {
@@ -384,7 +380,6 @@
       font-size: 22px;
       font-weight: 700;
       color: #000000;
-      margin-top: 4px;
     }
 
     .trip-card {
