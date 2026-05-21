@@ -29,6 +29,7 @@
     <div id="history-page" class="page active">
       <h2 class="section-title">Past Trip Reports</h2>
       <div class="history-loading" id="history-loading">Syncing with cloud...</div>
+      <div class="stats-dashboard" id="stats-dashboard"></div>
       <div id="trips-list"></div>
     </div>
   </main>
@@ -76,8 +77,8 @@
               </svg>
             </span>
             <div>
-              <div class="receipt-label" id="receipt-role-label">Driver</div>
-              <div class="receipt-value" id="receipt-driver"></div>
+              <div class="receipt-label" id="receipt-role1-label">Driver</div>
+              <div class="receipt-value" id="receipt-role1-value"></div>
             </div>
           </div>
         </div>
@@ -90,8 +91,23 @@
               </svg>
             </span>
             <div>
-              <div class="receipt-label">Passenger</div>
-              <div class="receipt-value" id="receipt-passenger"></div>
+              <div class="receipt-label" id="receipt-role2-label">Passenger</div>
+              <div class="receipt-value" id="receipt-role2-value"></div>
+            </div>
+          </div>
+        </div>
+        <div class="receipt-section" id="receipt-role-section">
+          <div class="receipt-row">
+            <span class="receipt-row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 4h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <rect x="6" y="4" width="12" height="16" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 10h6M9 14h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <div>
+              <div class="receipt-label">Operational Role</div>
+              <div class="receipt-value" id="receipt-role"></div>
             </div>
           </div>
         </div>
@@ -118,13 +134,17 @@
     const receiptTitle = document.getElementById('receipt-title');
     const receiptTimestamp = document.getElementById('receipt-timestamp');
     const receiptRoute = document.getElementById('receipt-route');
-    const receiptDriver = document.getElementById('receipt-driver');
-    const receiptRoleLabel = document.getElementById('receipt-role-label');
-    const receiptPassenger = document.getElementById('receipt-passenger');
+    const receiptRole1Value = document.getElementById('receipt-role1-value');
+    const receiptRole1Label = document.getElementById('receipt-role1-label');
+    const receiptRole2Value = document.getElementById('receipt-role2-value');
+    const receiptRole2Label = document.getElementById('receipt-role2-label');
+    const receiptRoleSection = document.getElementById('receipt-role-section');
+    const receiptRole = document.getElementById('receipt-role');
     const receiptNotes = document.getElementById('receipt-notes');
     const receiptNotesSection = document.getElementById('receipt-notes-section');
     const receiptId = document.getElementById('receipt-id');
     const receiptVerifiedText = document.getElementById('receipt-verified-text');
+    const statsDashboard = document.getElementById('stats-dashboard');
 
     let reviews = [];
 
@@ -159,13 +179,28 @@
       receiptTitle.textContent = trip.title || 'Trip Review';
       receiptTimestamp.textContent = formatDateTime(tripTimestamp);
       receiptRoute.textContent = trip.route || 'Route not added';
-      receiptDriver.textContent = trip.driver || 'Driver not added';
-      receiptPassenger.textContent = trip.reviewer || 'Passenger';
+      if (trip.type === 'passenger') {
+        receiptRole1Label.textContent = 'Passenger';
+        receiptRole1Value.textContent = trip.driver || 'Passenger not added';
+        receiptRole2Label.textContent = 'Driver';
+        receiptRole2Value.textContent = trip.reviewer || 'Driver';
+      } else {
+        receiptRole1Label.textContent = 'Driver';
+        receiptRole1Value.textContent = trip.driver || 'Driver not added';
+        receiptRole2Label.textContent = 'Passenger';
+        receiptRole2Value.textContent = trip.reviewer || 'Passenger';
+      }
 
-      receiptRoleLabel.textContent = trip.type === 'passenger' ? 'Passenger' : 'Driver';
       receiptVerifiedText.textContent = trip.type === 'passenger'
         ? 'Verified Driver Review'
         : 'Verified Passenger Review';
+
+      if (trip.custom_role && trip.custom_role.trim()) {
+        receiptRole.textContent = trip.custom_role.trim();
+        receiptRoleSection.style.display = 'block';
+      } else {
+        receiptRoleSection.style.display = 'none';
+      }
 
       if (trip.comments && trip.comments.trim()) {
         receiptNotes.textContent = trip.comments.trim();
@@ -194,9 +229,14 @@
         <div class="trip-card" data-index="${index}">
           <div class="trip-card-top">
             <div class="trip-meta">
-              <div class="trip-badge ${trip.type === 'passenger' ? 'badge-passenger' : 'badge-driver'}">
-                <span class="badge-icon">${trip.type === 'passenger' ? '👤' : '🚗'}</span>
-                ${trip.type === 'passenger' ? 'Passenger Review' : 'Driver Review'}
+              <div class="trip-badges">
+                <div class="trip-badge ${trip.type === 'passenger' ? 'badge-passenger' : 'badge-driver'}">
+                  <span class="badge-icon">${trip.type === 'passenger' ? '👤' : '🚗'}</span>
+                  ${trip.type === 'passenger' ? 'Passenger Review' : 'Driver Review'}
+                </div>
+                ${trip.custom_role && trip.custom_role.trim()
+                  ? `<div class="trip-badge badge-role"><span class="badge-icon">💼</span>${trip.custom_role.trim()}</div>`
+                  : ''}
               </div>
               <div class="trip-title">${trip.title || 'Trip Review'}</div>
               <div class="trip-meta-item">
@@ -277,7 +317,71 @@
       }
 
       reviews = data || [];
+      calculateStats();
       renderTrips();
+    };
+
+    const calculateStats = () => {
+      const normalizeText = (value) => {
+        return (value || '')
+          .toLowerCase()
+          .replace(/[\-'/\\.,]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
+
+      const totalMissions = Math.ceil(reviews.length / 2);
+
+      const routeCounts = reviews.reduce((acc, review) => {
+        const rawRoute = (review.route || '').trim();
+        const normalized = normalizeText(rawRoute);
+        if (!normalized) return acc;
+        if (!acc[normalized]) {
+          acc[normalized] = { count: 0, display: rawRoute };
+        }
+        acc[normalized].count += 1;
+        if (rawRoute && rawRoute.length > acc[normalized].display.length) {
+          acc[normalized].display = rawRoute;
+        }
+        return acc;
+      }, {});
+
+      const topDestination = Object.values(routeCounts).reduce((top, entry) => {
+        if (!top) return entry;
+        return entry.count > top.count ? entry : top;
+      }, null);
+
+      const formatAverage = (name) => {
+        const personReviews = reviews.filter((review) =>
+          (review.reviewer || '').toLowerCase().includes(name)
+        );
+        if (personReviews.length === 0) return 'N/A';
+        const total = personReviews.reduce((sum, review) => sum + (review.rating || 0), 0);
+        const average = total / personReviews.length;
+        return `${average.toFixed(1)} / 5 ★`;
+      };
+
+      const dayleAverage = formatAverage('dayle');
+      const lucaAverage = formatAverage('luca');
+
+      statsDashboard.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Total Joint Missions</div>
+          <div class="stat-value">${totalMissions}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Top Destination</div>
+          <div class="stat-value">${topDestination ? topDestination.display : 'N/A'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">DC's Avg Rating</div>
+          <div class="stat-value">${dayleAverage}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">LED's Avg Rating</div>
+          <div class="stat-value">${lucaAverage}</div>
+        </div>
+      `;
     };
 
     modal.addEventListener('click', (event) => {

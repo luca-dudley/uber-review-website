@@ -351,6 +351,42 @@
       color: var(--text-muted);
     }
 
+    .stats-dashboard {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+      margin-bottom: 24px;
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+      border: 1px solid #f3f4f6;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #666666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 4px;
+    }
+
     .trip-card {
       background: var(--card-bg);
       border-radius: 16px;
@@ -386,6 +422,13 @@
       gap: 10px;
     }
 
+    .trip-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .trip-badge {
       align-self: flex-start;
       display: inline-flex;
@@ -411,6 +454,22 @@
     .badge-passenger {
       background: rgba(144, 115, 255, 0.16);
       color: #5b3fe6;
+    }
+
+    .badge-role {
+      background: #f3f4f6;
+      color: #1f2937;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-left: 4px;
+    }
+
+    .badge-role .badge-icon {
+      font-size: 12px;
     }
 
     .trip-title {
@@ -703,6 +762,10 @@
 
     .receipt-section {
       margin-bottom: 24px;
+    }
+
+    #receipt-role-section {
+      margin-bottom: 28px;
     }
 
     .receipt-section:last-child {

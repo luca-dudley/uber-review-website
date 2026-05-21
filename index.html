@@ -53,6 +53,10 @@
           <label class="form-label" for="trip-route">Destination</label>
           <input id="trip-route" class="form-input" type="text" placeholder="Where did you go?" />
         </div>
+        <div class="form-group">
+          <label class="form-label" for="custom-role">Custom Role (Optional)</label>
+          <input id="custom-role" class="form-input" type="text" placeholder="e.g., Sous Chef, Aux DJ, Navigator" />
+        </div>
       </div>
 
       <div class="card">
@@ -89,6 +93,7 @@
     const ratingLabel = document.getElementById('rating-label');
     const driverInput = document.getElementById('driver-name');
     const tripRouteInput = document.getElementById('trip-route');
+    const customRoleInput = document.getElementById('custom-role');
     const tripDateTimeInput = document.getElementById('trip-datetime');
     const reviewTitleInput = document.getElementById('review-title');
     const commentsInput = document.getElementById('comments');
@@ -163,6 +168,7 @@
         reviewer: document.getElementById('reviewer').value,
         driver: driverInput.value.trim(),
         route: tripRouteInput.value.trim(),
+        custom_role: customRoleInput.value.trim() || null,
         timestamp: tripTimestamp,
         type: currentMode
       };
